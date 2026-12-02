@@ -3,62 +3,157 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Carla</title>
-  <meta name="description" content="Links to Carla's GitHub, Spotify and Strava">
+  <title>carla</title>
+  <meta name="description" content="Links to Carla's Spotify, Strava and GitHub">
   <style>
+    :root {
+      --bg: #0e1a24;
+      --fg: #ede8dc;
+      --muted: #8c9aa5;
+      --line: #1f3140;
+      --card: #13222e;
+      --contour: rgba(90, 190, 200, 0.10);
+      --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #f3efe6;
+        --fg: #1c2a33;
+        --muted: #6f7a80;
+        --line: #e0d8c8;
+        --card: #f8f5ee;
+        --contour: rgba(64, 170, 180, 0.14);
+      }
+    }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
+
     body {
       min-height: 100vh;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: #0f1115;
-      color: #f2f2f2;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--fg);
       padding: 24px;
+      position: relative;
+      overflow-x: hidden;
     }
-    .card { width: 100%; max-width: 420px; text-align: center; }
-    .avatar {
-      width: 96px; height: 96px; border-radius: 50%;
-      margin: 0 auto 16px;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 34px; font-weight: 700; letter-spacing: 1px;
-      background: linear-gradient(135deg, #2b6cb0, #38a169);
+
+    /* topographic contours */
+    .contours {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
     }
-    h1 { font-size: 24px; margin-bottom: 6px; }
-    .bio { color: #a0a4ab; font-size: 15px; margin-bottom: 28px; }
-    .links { display: flex; flex-direction: column; gap: 14px; }
+    .contours path { fill: none; stroke: var(--contour); stroke-width: 1; }
+
+    .card {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 380px;
+    }
+
+    h1 {
+      margin-bottom: 32px;
+      font-family: var(--mono);
+      font-size: 22px;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+    }
+    h1::after {
+      content: "_";
+      color: var(--muted);
+      animation: blink 1.2s steps(1) infinite;
+    }
+    @keyframes blink { 50% { opacity: 0; } }
+
+    .bio {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.5;
+      margin: 8px 0 32px;
+    }
+
+    .links { display: flex; flex-direction: column; border-top: 1px solid var(--line); }
+
     .links a {
-      display: block;
-      padding: 16px;
-      border-radius: 12px;
+      --accent: var(--fg);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 18px 4px;
+      border-bottom: 1px solid var(--line);
+      color: var(--fg);
       text-decoration: none;
-      font-weight: 600;
-      font-size: 17px;
-      color: #fff;
-      transition: transform .15s ease, opacity .15s ease;
+      font-size: 16px;
+      font-weight: 500;
+      transition: padding .2s ease, color .2s ease;
     }
-    .links a:hover { transform: translateY(-2px); opacity: .9; }
-    .github  { background: #24292f; border: 1px solid #3d444d; }
-    .spotify { background: #24292f; border: 1px solid #3d444d; }
-    .strava  { background: #24292f; border: 1px solid #3d444d; }
-    footer { margin-top: 32px; color: #5f646b; font-size: 12px; }
+    .links a::before {
+      content: "";
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      flex-shrink: 0;
+    }
+    .links a .meta {
+      margin-left: auto;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--muted);
+      transition: color .2s ease, transform .2s ease;
+    }
+    .links a:hover, .links a:focus-visible { padding-left: 12px; color: var(--accent); outline: none; }
+    .links a:hover .meta, .links a:focus-visible .meta { color: var(--accent); transform: translateX(2px); }
+
+    .spotify { --accent: #1db954 !important; }
+    .strava  { --accent: #fc4c02 !important; }
+    .github  { --accent: #8b949e !important; }
+    @media (prefers-color-scheme: light) { .github { --accent: #24292f !important; } }
+
+    footer {
+      margin-top: 32px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.02em;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      h1::after { animation: none; }
+      .links a, .links a .meta { transition: none; }
+    }
   </style>
 </head>
 <body>
+  <svg class="contours" viewBox="0 0 800 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <path d="M620 180c70 20 110 90 90 160s-110 100-180 80-120-70-110-140 130-120 200-100z"/>
+    <path d="M610 140c100 25 160 120 130 210s-150 140-250 115-170-100-150-190 170-160 270-135z"/>
+    <path d="M600 95c130 30 210 150 170 265s-190 180-320 150-220-130-195-245 215-200 345-170z"/>
+    <path d="M590 45c160 35 260 180 210 320s-230 220-390 185-270-160-240-300 260-240 420-205z"/>
+    <path d="M150 600c50-40 130-30 160 20s0 120-60 140-130-10-140-60 0-70 40-100z"/>
+    <path d="M120 570c80-60 190-45 230 30s-5 170-90 195-185-20-200-90 0-95 60-135z"/>
+    <path d="M90 535c110-80 250-60 300 40s-15 225-125 255-240-30-260-120 -10-120 85-175z"/>
+    <path d="M55 495c140-100 310-75 370 50s-25 280-160 315-300-40-325-150-15-150 115-215z"/>
+  </svg>
+
   <main class="card">
-    <!--  <div class="avatar"></div> -->
     <h1>carla</h1>
-    <p class="bio"></p>
 
     <nav class="links">
-      
-      <a class="github"  href="https://github.com/carla-lo" target="_blank" rel="noopener">GitHub</a>
-      <a class="spotify" href="https://open.spotify.com/user/1196808453?si=cbefa6b4d0714a90" target="_blank" rel="noopener">Spotify</a>
-      <a class="strava"  href="https://strava.app.link/FZtGXuOSd8b" target="_blank" rel="noopener">Strava</a>
+      <a class="spotify" href="https://open.spotify.com/user/1196808453?si=cbefa6b4d0714a90" target="_blank" rel="noopener">Spotify <span class="meta">listening ↗</span></a>
+      <a class="strava"  href="https://strava.app.link/FZtGXuOSd8b" target="_blank" rel="noopener">Strava <span class="meta">running ↗</span></a>
+      <a class="github"  href="https://github.com/carla-lo" target="_blank" rel="noopener">GitHub <span class="meta">building ↗</span></a>
     </nav>
 
-    <footer></footer>
+    <footer>45.46°N · 9.19°E</footer>
   </main>
 </body>
 </html>
